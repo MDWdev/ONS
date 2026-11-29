@@ -1,27 +1,36 @@
 # One Night Standalone
 
-A student e-commerce website project for **One Night Standalone**, a small business offering wrapped **Blind Dates with Books**. Shoppers will choose a surprise book by genre and clues, view a package detail page, add it to a cart, and follow a checkout flow.
+A classroom storefront for wrapped Blind Dates with Books. Choose a sample package by genre and clues, review its condition and extras, and try the cart and checkout. The title stays hidden until the book is unwrapped.
 
-## Planned site pages
-- Store Homepage
-- Shop / Product Listing
-- Product Detail
-- Cart
-- Checkout
-- About
+## Run locally
 
-## Proposed feature roadmap
-- **Week 1 (November 15, 2026)** Repository setup, visual theme, mockup (3 hours).
-- **Week 2 (November 22, 2026):** HTML scaffolding, homepage content (4 hours).
-- **Week 3 (November 29, 2026):** Product data and shop grid, product details, responsive styles (8 hours).
-- **Week 4 (December 6, 2026):** Cart interaction and checkout form with client-side validation (9 hours).
-- **Week 5 (December 13, 2026):** Accessibility review, testing, documentation, and final polish (7 hours).
+From the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000` in your browser. There is no build step. Use the same address for all pages so the cart can use browser storage. JavaScript is required for the catalog and cart.
 
-## Scope
-The initial site is a course prototype. Checkout is a demonstration workflow; it will not collect real card data or process live payments. Products and prices in early mock-ups are illustrative.
+## Site map
 
-## Files
-- `index.html`: homepage design prototype
-- `styles.css`: external stylesheet with brand colors and responsive layout
+| Page | File | Purpose |
+| --- | --- | --- |
+| Home | index.html | Introduction and featured packages |
+| Shop Blind Dates | shop.html | All packages with clues and prices |
+| Package detail | product.html?id=BD-001 | Details and quantity selection for a catalog ID |
+| Cart | cart.html | Change quantities, remove packages and review subtotal |
+| Practice checkout | checkout.html | Fictional contact and shipping details, summary and confirmation |
+| Our Story | about.html | The business and the wrapping concept |
 
-**Brand palette:** `#D17B0F` `#241909` `#D0CEBA` `#4B6858` `#80727B`
+## Project files
+
+- `styles.css` sets the espresso, parchment, sage, amber and mauve palette. Grid and flex layouts adapt to narrow screens.
+- `catalog.js` contains three fictional packages with stock limits. The wrapped-book illustrations are drawn in CSS.
+- `store.js` renders cards and details, tracks quantities in localStorage, and validates the practice shopping flow.
+- `homepage_mockup.png` is the original design reference.
+
+## Feature roadmap
+
+| Target | Planned work | Milestone progress |
+| --- | --- | --- |
+| Nov 22 | Repository, navigation, page structure and homepage theme | Six semantic pages share the original storefront design. |
+| Nov 29 | Product data, shop cards, individual details and responsive styles | All three sample packages use shared records. |
+| Dec 6 | Cart editing, practice checkout and validation | Initial flow implemented. Review edge cases and form feedback. |
+| Dec 13 | Accessibility, browser and mobile checks, documentation | Expanded device and assistive-technology testing planned. |
+
+Prices and stock are illustrative. Only package IDs and counts are saved locally. Use fictional details for checkout. There is no payment, transmission of form data, or fulfillment.

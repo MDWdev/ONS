@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Melissa Webster | One Night Standalone project milestone | November 29, 2026 -->
+  <title>Your Cart | One Night Standalone</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="store.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="top-line">A little mystery. A lot of story.</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="raven" aria-hidden="true">✦</span> ONE NIGHT<br><span>STANDALONE</span></a>
+      <div class="links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop Blind Dates</a>
+        <a href="about.html">Our Story</a>
+        <a href="cart.html" aria-current="page">Cart (<span data-cart-count>0</span>)</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="page" aria-labelledby="cart-title">
+      <header class="page-intro"><h1 id="cart-title">Your cart</h1></header>
+      <div id="cart-items"></div>
+      <p id="cart-feedback" role="status"></p>
+      <div class="cart-actions">
+        <a class="text-link" href="shop.html">Continue shopping</a>
+        <a class="button" href="checkout.html" id="checkout-link" hidden>Practice checkout</a>
+      </div>
+      <noscript>Turn on JavaScript to view the items in your cart.</noscript>
+    </section>
+  </main>
+  <footer>© 2026 One Night Standalone · Class project prototype</footer>
+</body>
+</html>
