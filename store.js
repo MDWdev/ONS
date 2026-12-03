@@ -194,14 +194,37 @@ function validatePurchase(form) {
   return form.reportValidity();
 }
 
+function calculateDiscount(subtotal, couponCode) {
+  const code = couponCode.trim().toUpperCase();
+  const applied = code === "READ10";
+  const error = code && !applied ? "Unknown coupon. Check the code or leave it blank." : "";
+  const subtotalCents = Math.round(subtotal * 100);
+  const discountCents = applied ? Math.round(subtotalCents * 0.10) : 0;
+  return { applied, error, discount: discountCents / 100, total: (subtotalCents - discountCents) / 100 };
+}
+
 function setUpCheckout() {
   const feedback = select("#checkout-status");
   const content = select("#checkout-content");
   const shipping = select("#shipping-form");
   const purchase = select("#checkout-form");
+  const coupon = select("#coupon");
   shipping.noValidate = true;
   purchase.noValidate = true;
   let reviewed;
+  function updateTotals() {
+    const subtotal = cartTotal(reviewed);
+    const result = calculateDiscount(subtotal, coupon.value);
+    coupon.setCustomValidity(result.error);
+    select("#coupon-status").textContent = result.applied
+      ? `READ10 applied. You save ${money.format(result.discount)}.`
+      : result.error;
+    select("#order-subtotal").textContent = money.format(subtotal);
+    select("#discount-line").hidden = !result.applied;
+    select("#order-discount").textContent = money.format(-result.discount);
+    select("#order-total").textContent = money.format(result.total);
+    return result.total;
+  }
   function review() {
     reviewed = readCart();
     const items = packages.filter(item => reviewed[item.id]);
@@ -209,9 +232,11 @@ function setUpCheckout() {
     feedback.textContent = items.length ? "" : "Your cart is empty.";
     select("#order-items").innerHTML = `<ul>${items.map(item =>
       `<li>${item.name} × ${reviewed[item.id]} — ${money.format(item.price * reviewed[item.id])}</li>`
-    ).join("")}</ul><p><strong>Practice total: ${money.format(cartTotal(reviewed))}</strong></p>`;
+    ).join("")}</ul>`;
+    updateTotals();
   }
   review();
+  coupon.addEventListener("input", updateTotals);
   window.addEventListener("pageshow", event => { if (event.persisted) review(); });
   window.addEventListener("storage", review);
   shipping.addEventListener("submit", event => {
@@ -220,6 +245,7 @@ function setUpCheckout() {
   });
   purchase.addEventListener("submit", event => {
     event.preventDefault();
+    const total = updateTotals();
     if (!validateShipping(shipping) || !validatePurchase(purchase)) return;
     if (JSON.stringify(readCart()) !== JSON.stringify(reviewed) || !Object.keys(reviewed).length) {
       review();
@@ -231,7 +257,7 @@ function setUpCheckout() {
     purchase.reset();
     content.hidden = true;
     select("#checkout-title").textContent = "Practice order confirmed";
-    feedback.textContent = `Your practice total was ${money.format(cartTotal(reviewed))}. No payment was taken. Thank you for visiting One Night Standalone!`;
+    feedback.textContent = `Your practice total was ${money.format(total)}. No payment was taken. Thank you for visiting One Night Standalone!`;
   });
 }
 
