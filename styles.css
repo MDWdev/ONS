@@ -326,7 +326,9 @@ dd { margin: .1rem 0 .4rem; }
 fieldset { margin: 0 0 1rem; padding: 1.25rem; border: 1px solid var(--mauve); }
 legend { font-size: 1.35rem; }
 label { display: block; margin: .5rem 0 .25rem; }
-input { display: block; padding: .55rem; border: 1px solid var(--sage); border-radius: .2rem; background: #fffdf9; width: 100%; color: var(--espresso); }
+input, .contact-section textarea { display: block; padding: .55rem; border: 1px solid var(--sage); border-radius: .2rem; background: #fffdf9; width: 100%; color: var(--espresso); }
+.contact-section { max-width: 38rem; margin-top: 2.5rem; }
+.contact-section textarea { font: 1rem/1.5 Arial, sans-serif; resize: vertical; margin-bottom: 1rem; }
 input[type="number"] { width: 5rem; margin: 0 0 .75rem; }
 .status { min-height: 1.5em; }
 .cart-row { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: 1rem 0; border-bottom: 1px solid var(--mauve); }

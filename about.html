@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="catalog.js" defer></script>
   <script src="store.js" defer></script>
+  <script src="contact.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -33,6 +34,27 @@
         <div><p>One Night Standalone gives used books another chance to find a reader. Pick a genre you already love, or take a chance on something you might usually walk past.</p>
         <p>Each listing tells you the book’s condition and which extras are tucked inside. You might find a bookmark, a sticker, or a pen. The title is yours to discover when you open the package.</p>
         <a class="button" href="shop.html">Find a blind date</a></div>
+      </section>
+      <section class="contact-section" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Contact One Night Standalone</h2>
+        <p>This is a practice form. Use sample details. Messages stay on this page.</p>
+        <form id="contact-form">
+          <label for="contact-name">Full Name</label>
+          <input id="contact-name" name="fullName" type="text" autocomplete="name">
+
+          <label for="contact-email">Email Address (required)</label>
+          <input id="contact-email" name="email" type="email" autocomplete="email" required>
+
+          <label for="contact-subject">Subject</label>
+          <input id="contact-subject" name="subject" type="text">
+
+          <label for="contact-message">Message (required)</label>
+          <textarea id="contact-message" name="message" rows="5" required></textarea>
+
+          <button class="button" type="submit" disabled>Submit practice message</button>
+          <noscript>Enable JavaScript to try the contact form.</noscript>
+          <p id="contact-status" role="status"></p>
+        </form>
       </section>
     </article>
   </main>
