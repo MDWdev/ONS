@@ -27,24 +27,48 @@
     <section class="page" aria-labelledby="checkout-title">
       <header class="page-intro">
         <h1 id="checkout-title">Practice checkout</h1>
-        <p>Use made-up contact and shipping details. This class demo accepts no payments and sends no orders.</p>
+        <p>Use fictional shipping and payment details. All fields are required except the coupon code.</p>
       </header>
       <div id="checkout-content" class="checkout-grid" hidden>
-        <form id="checkout-form" autocomplete="off">
-          <fieldset><legend>Contact and shipping</legend>
-            <label for="name">Full name</label>
-            <input id="name" placeholder="Avery Reader" required>
-            <label for="email">Email</label>
-            <input id="email" type="email" placeholder="reader@example.com" required>
-            <label for="address">Street address</label>
-            <input id="address" placeholder="123 Example Lane" required>
-            <label for="city">City</label><input id="city" placeholder="Virginia Beach" required>
-            <label for="state">State</label><input id="state" placeholder="VA" required>
-            <label for="zip">ZIP code</label>
-            <input id="zip" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="Enter a five-digit ZIP code or ZIP+4." placeholder="23456" required>
-          </fieldset>
-          <button class="button" type="submit">Place practice order</button>
-        </form>
+        <div>
+          <form id="shipping-form" aria-labelledby="shipping-heading" autocomplete="off">
+            <fieldset>
+              <legend id="shipping-heading">Shipping information</legend>
+              <label for="name">Full name</label>
+              <input id="name" placeholder="Avery Reader" required>
+              <label for="email">Email address</label>
+              <input id="email" type="email" placeholder="reader@example.com" required>
+              <label for="address">Street address</label>
+              <input id="address" placeholder="123 Example Lane" required>
+              <label for="city">City</label>
+              <input id="city" placeholder="Virginia Beach" required>
+              <label for="state">State (two-letter abbreviation)</label>
+              <input id="state" pattern="[A-Za-z]{2}" title="Enter a two-letter state abbreviation." placeholder="VA" required>
+              <label for="zip">ZIP code</label>
+              <input id="zip" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="Use five digits or ZIP+4." placeholder="23456" required>
+              <label for="phone">Phone number</label>
+              <input id="phone" type="tel" placeholder="757-555-0100" required>
+            </fieldset>
+          </form>
+          <form id="checkout-form" aria-labelledby="purchase-heading" autocomplete="off">
+            <fieldset>
+              <legend id="purchase-heading">Practice purchase</legend>
+              <p id="card-help">Use the demo card 4242 4242 4242 4242, a current or future expiration month, and a made-up security code.</p>
+              <label for="cardholder">Cardholder name</label>
+              <input id="cardholder" required>
+              <label for="card-number">Credit card number</label>
+              <input id="card-number" inputmode="numeric" aria-describedby="card-help" required>
+              <label for="expiration">Expiration date (MM/YY)</label>
+              <input id="expiration" placeholder="MM/YY" required>
+              <label for="security-code">Security code</label>
+              <input id="security-code" type="password" inputmode="numeric" pattern="[0-9]{3,4}" title="Enter a made-up three- or four-digit code." required>
+              <label for="coupon">Coupon code (optional)</label>
+              <input id="coupon" aria-describedby="coupon-help">
+              <small id="coupon-help">Coupon entry is available for practice. Discounts are coming next.</small>
+            </fieldset>
+            <button class="button" type="submit">Place practice order</button>
+          </form>
+        </div>
         <aside class="order-summary" aria-labelledby="summary-title">
           <h2 id="summary-title">Order summary</h2>
           <div id="order-items"></div><a class="text-link" href="cart.html">Edit cart</a>

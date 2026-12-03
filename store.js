@@ -162,9 +162,45 @@ function setUpCart() {
   showCart();
 }
 
+function validateShipping(form) {
+  for (const input of form.querySelectorAll("[required]")) {
+    input.value = input.value.trim();
+  }
+  const phone = select("#phone");
+  const digits = phone.value.replace(/[\s().-]/g, "");
+  const validPhone = /^(?:\+?1)?[0-9]{10}$/.test(digits);
+  phone.setCustomValidity(phone.value && !validPhone ? "Enter a 10-digit US phone number, optionally starting with 1." : "");
+  return form.reportValidity();
+}
+
+function validatePurchase(form) {
+  const cardholder = select("#cardholder");
+  cardholder.value = cardholder.value.trim();
+  const card = select("#card-number");
+  const number = card.value.replace(/[\s-]/g, "");
+  card.setCustomValidity(card.value && number !== "4242424242424242" ? "Use the demo card shown above." : "");
+
+  const expiration = select("#expiration");
+  const match = /^(0[1-9]|1[0-2])\/([0-9]{2})$/.exec(expiration.value.trim());
+  let error = "";
+  if (expiration.value && !match) {
+    error = "Enter the expiration month and year as MM/YY.";
+  } else if (match) {
+    // A card is valid through the last day of its expiration month.
+    const nextMonth = new Date(2000 + Number(match[2]), Number(match[1]), 1);
+    if (nextMonth <= new Date()) error = "Use the current month or a future month.";
+  }
+  expiration.setCustomValidity(error);
+  return form.reportValidity();
+}
+
 function setUpCheckout() {
   const feedback = select("#checkout-status");
   const content = select("#checkout-content");
+  const shipping = select("#shipping-form");
+  const purchase = select("#checkout-form");
+  shipping.noValidate = true;
+  purchase.noValidate = true;
   let reviewed;
   function review() {
     reviewed = readCart();
@@ -178,15 +214,21 @@ function setUpCheckout() {
   review();
   window.addEventListener("pageshow", event => { if (event.persisted) review(); });
   window.addEventListener("storage", review);
-  select("#checkout-form").addEventListener("submit", event => {
+  shipping.addEventListener("submit", event => {
     event.preventDefault();
+    if (validateShipping(shipping)) select("#cardholder").focus();
+  });
+  purchase.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!validateShipping(shipping) || !validatePurchase(purchase)) return;
     if (JSON.stringify(readCart()) !== JSON.stringify(reviewed) || !Object.keys(reviewed).length) {
       review();
       feedback.textContent = "Your cart changed. Review the current items before placing a practice order.";
       return;
     }
     if (!saveCart({}, feedback)) return;
-    event.target.reset();
+    shipping.reset();
+    purchase.reset();
     content.hidden = true;
     select("#checkout-title").textContent = "Practice order confirmed";
     feedback.textContent = `Your practice total was ${money.format(cartTotal(reviewed))}. No payment was taken. Thank you for visiting One Night Standalone!`;
