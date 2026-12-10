@@ -1,36 +1,39 @@
 # One Night Standalone
 
-A classroom storefront for wrapped Blind Dates with Books. Choose a sample package by genre and clues, review its condition and extras, and try the cart and checkout. The title stays hidden until the book is unwrapped.
+A classroom storefront for Blind Dates with Books, using plain HTML, CSS, and JavaScript. Ten fictional packages share the existing wrapped-book design. No build tools are required.
 
 ## Run locally
 
-From the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000` in your browser. There is no build step. Use the same address for all pages so the cart can use browser storage. JavaScript is required for the catalog and cart.
+From this folder, run `python3 -m http.server 8000` and open `http://localhost:8000`. Keep the same address for all pages so they share browser storage. JavaScript and localStorage must be enabled.
 
-## Site map
+## Shopping flow
 
-| Page | File | Purpose |
-| --- | --- | --- |
-| Home | index.html | Introduction and featured packages |
-| Shop Blind Dates | shop.html | All packages with clues and prices |
-| Package detail | product.html?id=BD-001 | Details and quantity selection for a catalog ID |
-| Cart | cart.html | Change quantities, remove packages and review subtotal |
-| Practice checkout | checkout.html | Fictional contact and shipping details, summary and confirmation |
-| Our Story | about.html | The business and the wrapping concept |
+- Home and Shop: add a package directly from its card, see immediate confirmation and the updated available stock.
+- Product details: choose a quantity and add it to the same cart.
+- Cart: see names, unit prices, quantities, line totals, and subtotal; adjust quantities, remove items, clear the cart, or go to checkout.
+- Stock: adding reserves copies; removing or clearing releases them. Zero available stock disables the Add to Cart button and displays an `Out of Stock` hover tooltip.
+- Checkout: enter fictional shipping details and demo card `4242 4242 4242 4242`, a current or future expiration month, and a made-up security code. `READ10` applies a 10% discount.
+- Confirmation: shows an order number, date, purchased items, discount, and total. The cart is cleared and purchased quantities remain deducted. Refreshing the confirmation does not place another order.
 
-## Project files
+## Files
 
-- `styles.css` sets the espresso, parchment, sage, amber and mauve palette. Grid and flex layouts adapt to narrow screens.
-- `catalog.js` contains three fictional packages with stock limits. The wrapped-book illustrations are drawn in CSS.
-- `store.js` renders cards and details, tracks quantities in localStorage, and validates the practice shopping flow.
-- `homepage_mockup.png` is the original design reference.
+| File | Purpose |
+| --- | --- |
+| index.html | Homepage with product cards |
+| shop.html | Full product listing |
+| product.html | Details selected by catalog ID, such as `?id=BD-001` |
+| cart.html | Cart controls and totals |
+| checkout.html | Shipping, payment demo, coupon, and confirmation |
+| about.html / contact.js | Business story and contact form |
+| catalog.js | Ten sample products and starting quantities |
+| store.js | Cart, stock, coupon, validation, and order logic |
+| styles.css | Shared responsive design |
+| homepage_mockup.png | Original design reference |
 
-## Feature roadmap
+## Browser storage
 
-| Target | Planned work | Milestone progress |
-| --- | --- | --- |
-| Nov 22 | Repository, navigation, page structure and homepage theme | Six semantic pages share the original storefront design. |
-| Nov 29 | Product data, shop cards, individual details and responsive styles | All three sample packages use shared records. |
-| Dec 6 | Cart editing, practice checkout and validation | Initial flow implemented. Review edge cases and form feedback. |
-| Dec 13 | Accessibility, browser and mobile checks, documentation | Expanded device and assistive-technology testing planned. |
+`ons-store-v2` in localStorage contains cart quantities, purchased counts, and the latest receipt. Existing `ons-cart-v1` carts are imported when the new key does not exist. Cart changes are reflected in other open tabs on the same origin. Shipping and payment form values are never saved.
 
-Prices and stock are illustrative. Only package IDs and counts are saved locally. Use fictional details for checkout. There is no payment, transmission of form data, or fulfillment.
+Stock is a classroom simulation in this browser, not shared inventory across customers or devices. No payment is processed and no order is sent to a server.
+
+To reset the sample inventory for another demonstration, remove only `ons-store-v2` and `ons-cart-v1` in DevTools > Application > Local Storage, then refresh. This also removes the saved cart and receipt.

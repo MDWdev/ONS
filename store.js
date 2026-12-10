@@ -1,37 +1,65 @@
-// The cart holds package IDs and quantities only. Contact details stay in the form.
-const cartKey = "ons-cart-v1";
+// Store the cart, purchased stock, and latest receipt together. No form details are saved.
+const cartKey = "ons-cart-v1"; // Read older carts once when starting the new store.
+const storeKey = "ons-store-v2";
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const select = (selector) => document.querySelector(selector);
 
-function readCart() {
+function readState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(cartKey)) || {};
-    const cart = {};
+    const raw = localStorage.getItem(storeKey);
+    const saved = raw ? JSON.parse(raw) : { cart: JSON.parse(localStorage.getItem(cartKey)) };
+    const state = { cart: {}, sold: {}, order: saved?.order || null };
     for (const item of packages) {
-      const count = saved[item.id];
-      if (Number.isInteger(count) && count > 0) {
-        cart[item.id] = Math.min(count, item.quantity);
-      }
+      const sold = saved?.sold?.[item.id];
+      state.sold[item.id] = Number.isInteger(sold) && sold > 0 ? Math.min(sold, item.quantity) : 0;
+      const count = saved?.cart?.[item.id];
+      const quantity = Math.min(count, item.quantity - state.sold[item.id]);
+      if (Number.isInteger(count) && quantity > 0) state.cart[item.id] = quantity;
     }
-    return cart;
+    return state;
   } catch {
-    return {};
+    return { cart: {}, sold: {}, order: null };
   }
 }
 
-function updateBadge(cart) {
-  select("[data-cart-count]").textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+function readCart() { return readState().cart; }
+function stockLimit(item, state = readState()) {
+  return item.quantity - (state.sold[item.id] || 0);
 }
-
-function saveCart(cart, feedback) {
+function availableStock(item, state = readState()) {
+  return stockLimit(item, state) - (state.cart[item.id] || 0);
+}
+function updateBadge(cart) {
+  const badge = select("[data-cart-count]");
+  if (badge) badge.textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+}
+function saveState(state, feedback) {
   try {
-    localStorage.setItem(cartKey, JSON.stringify(cart));
-    updateBadge(cart);
+    // One write commits the inventory, receipt, and emptied cart together at checkout.
+    localStorage.setItem(storeKey, JSON.stringify(state));
+    updateBadge(state.cart);
     return true;
   } catch {
     feedback.textContent = "Your browser could not save the cart. Allow site storage and try again.";
     return false;
   }
+}
+function saveCart(cart, feedback) {
+  const state = readState();
+  state.cart = cart;
+  return saveState(state, feedback);
+}
+function addToCart(id, amount, feedback) {
+  const state = readState();
+  const item = packages.find(entry => entry.id === id);
+  if (!item || !Number.isInteger(amount) || amount < 1 || amount > availableStock(item, state)) {
+    feedback.textContent = "Check the available quantity and try again.";
+    return false;
+  }
+  state.cart[id] = (state.cart[id] || 0) + amount;
+  if (!saveState(state, feedback)) return false;
+  feedback.textContent = `Added ${amount} × ${item.name} to your cart.`;
+  return true;
 }
 
 // Templates below use only the catalog's own text and validated quantities.
@@ -50,9 +78,38 @@ function showCards(container) {
         <div><${heading}>${item.name}</${heading}><p>${item.clue}</p></div>
         <strong>${money.format(item.price)}</strong>
       </div>
-      <a class="product-action" aria-label="View ${item.name} package"
-         href="product.html?id=${item.id}">View package</a>
+      <p class="stock" data-stock="${item.id}"></p>
+      <div class="product-actions">
+        <a class="product-action" aria-label="View ${item.name} package"
+           href="product.html?id=${item.id}">View package</a>
+        <span data-add-wrapper="${item.id}">
+          <button class="button" type="button" data-add="${item.id}"
+            aria-label="Add ${item.name} to cart">Add to cart</button>
+        </span>
+      </div>
+      <p class="status card-feedback" id="added-${item.id}" role="status"></p>
     </article>`).join("");
+  function refreshStock() {
+    const state = readState();
+    for (const item of packages) {
+      const remaining = availableStock(item, state);
+      const button = container.querySelector(`[data-add="${item.id}"]`);
+      container.querySelector(`[data-stock="${item.id}"]`).textContent = `Available stock: ${remaining}`;
+      button.disabled = remaining === 0;
+      button.textContent = remaining ? "Add to cart" : "Out of Stock";
+      button.title = remaining ? "" : "Out of Stock";
+      container.querySelector(`[data-add-wrapper="${item.id}"]`).title = button.title;
+    }
+  }
+  container.addEventListener("click", event => {
+    const button = event.target.closest("[data-add]");
+    if (!button || button.disabled) return;
+    addToCart(button.dataset.add, 1, select(`#added-${button.dataset.add}`));
+    refreshStock();
+  });
+  refreshStock();
+  window.addEventListener("pageshow", refreshStock);
+  window.addEventListener("storage", refreshStock);
 }
 
 function showProduct() {
@@ -72,16 +129,19 @@ function showProduct() {
     <dt>Condition</dt><dd>${item.condition}</dd>
     <dt>Inside the package</dt><dd>${item.includedItems.join(" and ")}</dd>
     <dt>Price</dt><dd>${money.format(item.price)}</dd>
-    <dt>Sample stock</dt><dd>${item.quantity} packages</dd></dl>`;
+    <dt>Available stock</dt><dd id="available-stock"></dd></dl>`;
   const form = select("#add-form");
   const quantity = select("#quantity");
   const button = form.querySelector("button");
   function updateLimit() {
-    const remaining = item.quantity - (readCart()[id] || 0);
+    const remaining = availableStock(item);
+    select("#available-stock").textContent = `${remaining} packages`;
     quantity.max = remaining;
     quantity.disabled = button.disabled = remaining === 0;
     quantity.value = remaining ? 1 : 0;
-    button.textContent = remaining ? "Add to cart" : "All available copies in cart";
+    button.textContent = remaining ? "Add to cart" : "Out of Stock";
+    button.title = remaining ? "" : "Out of Stock";
+    button.parentElement.title = button.title;
   }
   form.hidden = false;
   updateLimit();
@@ -89,19 +149,8 @@ function showProduct() {
   window.addEventListener("storage", updateLimit);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const cart = readCart();
-    const amount = quantity.valueAsNumber;
-    const newCount = (cart[id] || 0) + amount;
-    if (!Number.isInteger(amount) || amount < 1 || newCount > item.quantity) {
-      feedback.textContent = "Check the available quantity and try again.";
-      updateLimit();
-      return;
-    }
-    cart[id] = newCount;
-    if (saveCart(cart, feedback)) {
-      feedback.textContent = `Added to cart. You have ${newCount} of this package.`;
-      updateLimit();
-    }
+    addToCart(id, quantity.valueAsNumber, feedback);
+    updateLimit();
   });
 }
 
@@ -110,12 +159,14 @@ function cartTotal(cart) {
 }
 
 function showCart() {
-  const cart = readCart();
+  const state = readState();
+  const cart = state.cart;
   const items = packages.filter(item => cart[item.id]);
   const container = select("#cart-items");
   select("#checkout-link").hidden = items.length === 0;
+  select("#clear-cart").disabled = items.length === 0;
   if (!items.length) {
-    container.innerHTML = "<p>Your cart is empty. Visit the shop to find your first blind date.</p>";
+    container.innerHTML = "<p>Your cart is empty. Visit the shop to find your first blind date.</p><p><strong>Subtotal: $0.00</strong></p>";
     return;
   }
   container.innerHTML = items.map(item => `
@@ -124,7 +175,7 @@ function showCart() {
         <p>${money.format(item.price)} each</p></div>
       <div><label for="qty-${item.id}">Quantity<span class="sr-only"> for ${item.name}</span></label>
         <select id="qty-${item.id}" data-quantity="${item.id}">
-          ${Array.from({length: item.quantity}, (_, i) =>
+          ${Array.from({length: stockLimit(item, state)}, (_, i) =>
             `<option value="${i + 1}" ${i + 1 === cart[item.id] ? "selected" : ""}>${i + 1}</option>`).join("")}
         </select></div>
       <strong>${money.format(item.price * cart[item.id])}</strong>
@@ -139,7 +190,14 @@ function setUpCart() {
     const id = event.target.dataset.quantity;
     const cart = readCart();
     if (!cart[id]) return showCart();
-    cart[id] = Number(event.target.value);
+    const amount = Number(event.target.value);
+    const item = packages.find(entry => entry.id === id);
+    if (!item || !Number.isInteger(amount) || amount < 1 || amount > stockLimit(item)) {
+      feedback.textContent = "Check the available quantity and try again.";
+      showCart();
+      return;
+    }
+    cart[id] = amount;
     if (saveCart(cart, feedback)) {
       showCart();
       select(`#qty-${id}`).focus();
@@ -155,6 +213,13 @@ function setUpCart() {
       showCart();
       (container.querySelector("select") || select(".cart-actions a")).focus();
       feedback.textContent = "Package removed.";
+    }
+  });
+  select("#clear-cart").addEventListener("click", () => {
+    if (saveCart({}, feedback)) {
+      showCart();
+      select(".cart-actions a").focus();
+      feedback.textContent = "Cart cleared. All reserved packages are available again.";
     }
   });
   window.addEventListener("pageshow", showCart);
@@ -226,7 +291,16 @@ function setUpCheckout() {
     return result.total;
   }
   function review() {
-    reviewed = readCart();
+    const state = readState();
+    reviewed = state.cart;
+    select("#order-confirmation").hidden = true;
+    select("#checkout-title").textContent = "Practice checkout";
+    if (!Object.keys(reviewed).length && state.order) {
+      content.hidden = true;
+      feedback.textContent = "";
+      showConfirmation(state.order);
+      return;
+    }
     const items = packages.filter(item => reviewed[item.id]);
     content.hidden = items.length === 0;
     feedback.textContent = items.length ? "" : "Your cart is empty.";
@@ -252,13 +326,62 @@ function setUpCheckout() {
       feedback.textContent = "Your cart changed. Review the current items before placing a practice order.";
       return;
     }
-    if (!saveCart({}, feedback)) return;
+    const state = readState();
+    const subtotal = cartTotal(reviewed);
+    const discount = calculateDiscount(subtotal, coupon.value);
+    const order = {
+      id: `ONS-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+      date: new Date().toISOString(),
+      items: packages.filter(item => reviewed[item.id]).map(item => ({
+        name: item.name, price: item.price, quantity: reviewed[item.id]
+      })),
+      subtotal, discount: discount.discount, total
+    };
+    for (const item of packages) {
+      state.sold[item.id] = (state.sold[item.id] || 0) + (reviewed[item.id] || 0);
+    }
+    state.cart = {};
+    state.order = order;
+    if (!saveState(state, feedback)) return;
+    reviewed = {};
     shipping.reset();
     purchase.reset();
     content.hidden = true;
-    select("#checkout-title").textContent = "Practice order confirmed";
-    feedback.textContent = `Your practice total was ${money.format(total)}. No payment was taken. Thank you for visiting One Night Standalone!`;
+    feedback.textContent = "Your practice order is confirmed. No payment was taken.";
+    showConfirmation(order);
+    select("#order-confirmation").focus();
   });
+}
+
+function showConfirmation(order) {
+  const panel = select("#order-confirmation");
+  select("#checkout-title").textContent = "Practice order confirmed";
+  panel.hidden = false;
+  // Receipt strings come from storage, so insert them as text rather than HTML.
+  panel.replaceChildren();
+  const heading = document.createElement("h2");
+  heading.textContent = `Order ${order.id}`;
+  panel.append(heading);
+  const date = document.createElement("p");
+  date.textContent = new Date(order.date).toLocaleString();
+  panel.append(date);
+  const list = document.createElement("ul");
+  for (const item of order.items || []) {
+    const row = document.createElement("li");
+    row.textContent = `${item.name} × ${item.quantity} at ${money.format(item.price)} each — ${money.format(item.price * item.quantity)}`;
+    list.append(row);
+  }
+  panel.append(list);
+  for (const line of [
+    `Subtotal: ${money.format(order.subtotal)}`,
+    `Discount: ${money.format(order.discount)}`,
+    `Practice total: ${money.format(order.total)}`,
+    "No payment was taken. Thank you for visiting One Night Standalone!"
+  ]) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = line;
+    panel.append(paragraph);
+  }
 }
 
 function refreshBadge() { updateBadge(readCart()); }
