@@ -80,11 +80,11 @@ function showCards(container) {
       </div>
       <p class="stock" data-stock="${item.id}"></p>
       <div class="product-actions">
-        <a class="product-action" aria-label="View ${item.name} package"
+        <a class="product-action" aria-label="View package for ${item.name}"
            href="product.html?id=${item.id}">View package</a>
         <span data-add-wrapper="${item.id}">
           <button class="button" type="button" data-add="${item.id}"
-            aria-label="Add ${item.name} to cart">Add to cart</button>
+            aria-label="Add to cart — ${item.name}">Add to cart</button>
         </span>
       </div>
       <p class="status card-feedback" id="added-${item.id}" role="status"></p>
@@ -97,6 +97,7 @@ function showCards(container) {
       container.querySelector(`[data-stock="${item.id}"]`).textContent = `Available stock: ${remaining}`;
       button.disabled = remaining === 0;
       button.textContent = remaining ? "Add to cart" : "Out of Stock";
+      button.setAttribute("aria-label", `${button.textContent} — ${item.name}`);
       button.title = remaining ? "" : "Out of Stock";
       container.querySelector(`[data-add-wrapper="${item.id}"]`).title = button.title;
     }
@@ -126,6 +127,7 @@ function showProduct() {
   select("#package-art").innerHTML = bookArt(item);
   select("#clue").textContent = item.clue;
   select("#package-info").innerHTML = `<p>${item.description}</p><dl>
+    <dt>Genre</dt><dd>${item.genre}</dd>
     <dt>Condition</dt><dd>${item.condition}</dd>
     <dt>Inside the package</dt><dd>${item.includedItems.join(" and ")}</dd>
     <dt>Price</dt><dd>${money.format(item.price)}</dd>
@@ -135,7 +137,7 @@ function showProduct() {
   const button = form.querySelector("button");
   function updateLimit() {
     const remaining = availableStock(item);
-    select("#available-stock").textContent = `${remaining} packages`;
+    select("#available-stock").textContent = `${remaining} ${remaining === 1 ? "package" : "packages"}`;
     quantity.max = remaining;
     quantity.disabled = button.disabled = remaining === 0;
     quantity.value = remaining ? 1 : 0;
@@ -146,7 +148,9 @@ function showProduct() {
   form.hidden = false;
   updateLimit();
   window.addEventListener("pageshow", updateLimit);
-  window.addEventListener("storage", updateLimit);
+  window.addEventListener("storage", event => {
+    if (!event.key || event.key === storeKey || event.key === cartKey) updateLimit();
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     addToCart(id, quantity.valueAsNumber, feedback);
@@ -303,6 +307,7 @@ function setUpCheckout() {
     }
     const items = packages.filter(item => reviewed[item.id]);
     content.hidden = items.length === 0;
+    select("#checkout-title + p").hidden = content.hidden;
     feedback.textContent = items.length ? "" : "Your cart is empty.";
     select("#order-items").innerHTML = `<ul>${items.map(item =>
       `<li>${item.name} × ${reviewed[item.id]} — ${money.format(item.price * reviewed[item.id])}</li>`
@@ -356,6 +361,7 @@ function setUpCheckout() {
 function showConfirmation(order) {
   const panel = select("#order-confirmation");
   select("#checkout-title").textContent = "Practice order confirmed";
+  select("#checkout-title + p").hidden = true;
   panel.hidden = false;
   // Receipt strings come from storage, so insert them as text rather than HTML.
   panel.replaceChildren();

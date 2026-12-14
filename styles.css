@@ -363,3 +363,21 @@ button:disabled { cursor: not-allowed; }
 [data-add-wrapper], .add-wrapper { display: inline-block; }
 [data-add-wrapper][title="Out of Stock"], .add-wrapper[title="Out of Stock"] { cursor: not-allowed; }
 #order-confirmation { margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+
+/* Final accessibility, narrow-screen, and connection-page polish. */
+footer a { display: inline-block; margin-top: 1rem; padding: .5rem; text-decoration: underline; }
+footer a:focus-visible { outline-color: var(--cream); }
+.network-page { max-width: 58rem; }
+.network-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; }
+.network-details > div { background: var(--parchment); padding: 1rem; }
+.last-check-row { grid-column: 1 / -1; }
+.network-details dt { margin-top: 0; }
+.network-details dd { overflow-wrap: anywhere; }
+.connection-status { border-left: .3rem solid var(--sage); padding: 1rem; background: var(--parchment); }
+.connection-status[data-state="failed"] { border-color: #8a2d24; }
+.network-help { max-width: 48rem; }
+.detail-grid > *, .checkout-grid > *, .story-panel > * { min-width: 0; }
+fieldset { min-width: 0; }
+@media (max-width: 760px) {
+  .network-details { grid-template-columns: 1fr; }
+}

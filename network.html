@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Melissa Webster | One Night Standalone Network Connection Test | December 13, 2026 -->
+  <title>Network Connection Test | One Night Standalone</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="store.js" defer></script>
+  <script src="network.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="top-line">A little mystery. A lot of story.</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="raven" aria-hidden="true">✦</span> ONE NIGHT<br><span>STANDALONE</span></a>
+      <div class="links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop Blind Dates</a>
+        <a href="about.html">Our Story</a>
+        <a href="cart.html">Cart (<span data-cart-count>0</span>)</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="page network-page" aria-labelledby="network-title">
+      <header class="page-intro">
+        <h1 id="network-title">Network Connection Test</h1>
+        <p>Check the connection to the server running One Night Standalone.</p>
+      </header>
+      <dl class="network-details">
+        <div><dt>Local Host Name</dt><dd id="host-name">Waiting for JavaScript</dd></div>
+        <div><dt>Current Communication Port</dt><dd id="communication-port">Waiting for JavaScript</dd></div>
+        <div><dt>Current Transmission Protocol</dt><dd id="transmission-protocol">Waiting for JavaScript</dd></div>
+        <div><dt>Last Time Launched</dt><dd><time id="last-launch">Waiting for JavaScript</time></dd></div>
+        <div><dt>This Launch</dt><dd><time id="current-launch">Waiting for JavaScript</time></dd></div>
+        <div><dt>Browser Network Status</dt><dd id="browser-status">Waiting for JavaScript</dd></div>
+        <div class="last-check-row"><dt>Last Connection Check</dt><dd><time id="last-check">Not tested yet</time></dd></div>
+      </dl>
+      <p id="connection-status" class="connection-status" role="status" aria-live="polite">Waiting to test the connection.</p>
+      <button id="test-connection" class="button" type="button">Test connection again</button>
+      <p class="network-help">Last Time Launched shows your previous visit to this page in this browser. All times use your device’s time zone.</p>
+      <p class="network-help">The test checks this website’s server. It can succeed on localhost even without internet access.</p>
+      <noscript>Enable JavaScript to display network details and run the connection test.</noscript>
+    </section>
+  </main>
+  <footer>© 2026 One Night Standalone · Class project prototype<br><a href="network.html" aria-current="page">Network Connection Test</a></footer>
+</body>
+</html>
